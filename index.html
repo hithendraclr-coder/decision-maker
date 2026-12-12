@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Decision Studio — Offline-first household spinner wheel with weighted slices, 3D metallic coin, 3D ivory dice, random number generator, team & bracket builder, and decision oracle." />
+  <meta name="theme-color" content="#090b10" />
+  <title>Decision Studio — Spinner, 3D Dice, Coin &amp; Team Picker</title>
+  <!-- Inline SVG Favicon (Prevents favicon.ico 404 errors on GitHub Pages) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpolygon points='41,23 36,36 23,41 28,28' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Celebratory Confetti Overlay Canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- =========================================================
+       TOP HEADER BAR
+       ========================================================= -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Decision Studio</h1>
+          <p class="brand-subtitle">Offline Spinner, 3D Dice, Coin, Brackets &amp; Oracle</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Multi-User Profile Pill -->
+        <button id="openProfileModalBtn" type="button" class="profile-pill" title="Manage Profiles &amp; Backups">
+          <span id="activeProfileAvatar" class="profile-avatar">F</span>
+          <span id="activeProfileName" class="profile-name">Family Hub</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <!-- Sound FX Toggle -->
+        <button id="soundToggleBtn" type="button" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          <svg id="soundOnIcon" class="icon-sm text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="icon-sm text-muted hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" class="icon-btn" title="Switch Dark / Light Theme" aria-label="Toggle Theme">
+          <svg id="sunIcon" class="icon-sm text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="moonIcon" class="icon-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="container nav-wrap" aria-label="Primary Tools">
+      <div class="nav-tabs">
+        <button type="button" data-tab="wheel" class="nav-tab active-tab">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+            <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+          </svg>
+          <span>Decision Wheel</span>
+        </button>
+
+        <button type="button" data-tab="dice-coin" class="nav-tab">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+          </svg>
+          <span>3D Dice, Coin &amp; RNG</span>
+        </button>
+
+        <button type="button" data-tab="teams" class="nav-tab">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Teams &amp; Brackets</span>
+        </button>
+
+        <button type="button" data-tab="oracle" class="nav-tab">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Decision Oracle</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+    <div class="toast-inner">
+      <span class="toast-dot"></span>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN WORKSPACE
+       ========================================================= -->
+  <main class="container main-workspace">
+
+    <!-- =======================================================
+         TAB 1: WEIGHTED DECISION SPINNER WHEEL
+         ======================================================= -->
+    <section id="tab-wheel" class="tab-panel grid-wheel">
+      <!-- Left: Canvas Wheel Stage -->
+      <div class="card wheel-stage-card">
+        <div class="preset-header">
+          <span class="section-label">Quick Presets</span>
+          <div id="wheelPresetBar" class="preset-bar"></div>
+        </div>
+
+        <div id="wheelCanvasWrapper" class="wheel-canvas-wrap">
+          <canvas id="wheelCanvas"></canvas>
+          <button id="wheelSpinCenterBtn" type="button" class="wheel-center-btn" title="Spin Wheel (Space)">
+            SPIN
+          </button>
+        </div>
+
+        <div id="wheelWinnerBox" class="winner-box">
+          <p class="section-label">Selected Choice</p>
+          <p id="wheelWinnerText" class="winner-text">Tap SPIN or press Space</p>
+          <p id="wheelWinnerSub" class="winner-sub">Equal or weighted odds active</p>
+        </div>
+
+        <div class="wheel-footer-controls">
+          <div class="toggle-group">
+            <label class="checkbox-label">
+              <input id="eliminateWinnerToggle" type="checkbox" />
+              <span>Eliminate winner after spin</span>
+            </label>
+            <button id="restoreEliminatedBtn" type="button" class="btn-link text-amber hidden">
+              Restore eliminated (<span id="eliminatedCountText">0</span>)
+            </button>
+          </div>
+
+          <div class="btn-row">
+            <button id="shuffleWheelItemsBtn" type="button" class="btn btn-secondary">Shuffle</button>
+            <button id="spinWheelMainBtn" type="button" class="btn btn-primary">Spin Wheel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Weighted Options Editor & History -->
+      <div class="stack-col">
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Wheel Slices (<span id="wheelItemCount">0</span>)</h2>
+            <div class="inline-actions">
+              <button id="saveCustomPresetBtn" type="button" class="btn-link text-amber">+ Save Preset</button>
+              <span class="divider">|</span>
+              <button id="clearWheelItemsBtn" type="button" class="btn-link text-rose">Clear</button>
+            </div>
+          </div>
+
+          <form id="addWheelItemForm" class="input-row">
+            <input id="newWheelItemInput" type="text" maxlength="42" placeholder="Add option (e.g., Masala Dosa)..." class="text-input flex-1" />
+            <select id="newWheelWeightSelect" class="select-input weight-select" title="Slice Weight Multiplier">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="3">3x</option>
+              <option value="4">4x</option>
+              <option value="5">5x</option>
+            </select>
+            <button type="submit" class="btn btn-contrast">Add</button>
+          </form>
+
+          <div class="bulk-wrap">
+            <div class="bulk-bar">
+              <button id="toggleBulkWheelBtn" type="button" class="btn-link text-muted">Bulk paste / edit list &darr;</button>
+              <span class="hint-text">Tip: Click 1x badge to boost odds</span>
+            </div>
+            <div id="bulkWheelBox" class="bulk-box hidden">
+              <textarea id="bulkWheelTextarea" rows="4" placeholder="Enter one option per line (optional weight: Pizza *3)..." class="textarea-input"></textarea>
+              <button id="applyBulkWheelBtn" type="button" class="btn btn-primary btn-full">Update Wheel Slices</button>
+            </div>
+          </div>
+
+          <ul id="wheelItemsList" class="slice-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h3 class="section-label">Recent Spin Results</h3>
+            <button id="clearWheelHistoryBtn" type="button" class="btn-link text-muted">Clear</button>
+          </div>
+          <ul id="wheelHistoryList" class="history-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 2: 3D COIN, 3D IVORY DICE & RANDOM NUMBER LAB
+         ======================================================= -->
+    <section id="tab-dice-coin" class="tab-panel hidden">
+      <div class="grid-two">
+        <!-- 3D Brushed Metallic Coin Flipper -->
+        <div class="card flex-center-col">
+          <div class="card-header-row w-full">
+            <div>
+              <h2 class="card-title">3D Metallic Coin Flip</h2>
+              <p class="card-sub">Tap coin or button for physical toss</p>
+            </div>
+            <button id="resetCoinStatsBtn" type="button" class="btn-link text-muted">Reset Tally</button>
+          </div>
+
+          <div class="coin-arena">
+            <div class="coin-stage">
+              <div id="coinObject" class="coin-object" title="Click to flip coin">
+                <!-- HEADS -->
+                <div class="coin-face coin-front">
+                  <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <defs>
+                      <radialGradient id="goldGrad" cx="32%" cy="28%" r="72%">
+                        <stop offset="0%" stop-color="#fef08a" />
+                        <stop offset="35%" stop-color="#eab308" />
+                        <stop offset="78%" stop-color="#b45309" />
+                        <stop offset="100%" stop-color="#78350f" />
+                      </radialGradient>
+                      <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fde047" />
+                        <stop offset="50%" stop-color="#ca8a04" />
+                        <stop offset="100%" stop-color="#fef08a" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="98" fill="url(#goldGrad)" stroke="url(#goldRim)" stroke-width="4" />
+                    <circle cx="100" cy="100" r="84" fill="none" stroke="#fef9c3" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 3" />
+                    <circle cx="100" cy="100" r="76" fill="none" stroke="#713f12" stroke-opacity="0.45" stroke-width="1.5" />
+                    <path d="M62 114 L68 78 L86 94 L100 70 L114 94 L132 78 L138 114 Z" fill="#fef9c3" fill-opacity="0.9" stroke="#78350f" stroke-width="2" stroke-linejoin="round" />
+                    <rect x="62" y="118" width="76" height="8" rx="3" fill="#fef9c3" fill-opacity="0.9" />
+                    <text x="100" y="150" text-anchor="middle" fill="#fef9c3" font-family="system-ui, sans-serif" font-weight="800" font-size="18" letter-spacing="3">HEADS</text>
+                  </svg>
+                </div>
+                <!-- TAILS -->
+                <div class="coin-face coin-back">
+                  <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <defs>
+                      <radialGradient id="silverGrad" cx="32%" cy="28%" r="72%">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="38%" stop-color="#cbd5e1" />
+                        <stop offset="80%" stop-color="#64748b" />
+                        <stop offset="100%" stop-color="#334155" />
+                      </radialGradient>
+                      <linearGradient id="silverRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f8fafc" />
+                        <stop offset="50%" stop-color="#94a3b8" />
+                        <stop offset="100%" stop-color="#f1f5f9" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="98" fill="url(#silverGrad)" stroke="url(#silverRim)" stroke-width="4" />
+                    <circle cx="100" cy="100" r="84" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="4 3" />
+                    <circle cx="100" cy="100" r="76" fill="none" stroke="#1e293b" stroke-opacity="0.4" stroke-width="1.5" />
+                    <polygon points="100,62 110,90 138,100 110,110 100,138 90,110 62,100 90,90" fill="#f8fafc" stroke="#334155" stroke-width="2" stroke-linejoin="round" />
+                    <circle cx="100" cy="100" r="7" fill="#475569" />
+                    <text x="100" y="156" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-weight="800" font-size="18" letter-spacing="3">TAILS</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-center">
+            <p id="coinResultLabel" class="coin-result-label">Ready to Flip</p>
+            <p id="coinStreakText" class="card-sub">Streak: 0</p>
+          </div>
+
+          <button id="flipCoinBtn" type="button" class="btn btn-primary btn-lg">Flip Coin</button>
+
+          <div class="stat-grid-two">
+            <div class="stat-box">
+              <span class="section-label">Heads (Gold)</span>
+              <p id="headsCountText" class="stat-val text-amber">0</p>
+            </div>
+            <div class="stat-box">
+              <span class="section-label">Tails (Silver)</span>
+              <p id="tailsCountText" class="stat-val">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Speckled Ivory Dice Roller -->
+        <div class="card flex-center-col">
+          <div class="card-header-row w-full">
+            <div>
+              <h2 class="card-title">3D Ivory Dice Roller</h2>
+              <p class="card-sub">Roll 1 to 6 dice simultaneously</p>
+            </div>
+
+            <div class="segmented-bar" role="group" aria-label="Number of Dice">
+              <button type="button" data-dice-count="1" class="dice-count-btn">1D</button>
+              <button type="button" data-dice-count="2" class="dice-count-btn">2D</button>
+              <button type="button" data-dice-count="3" class="dice-count-btn">3D</button>
+              <button type="button" data-dice-count="4" class="dice-count-btn">4D</button>
+              <button type="button" data-dice-count="5" class="dice-count-btn">5D</button>
+              <button type="button" data-dice-count="6" class="dice-count-btn">6D</button>
+            </div>
+          </div>
+
+          <div id="diceArena" class="dice-arena"></div>
+
+          <div class="result-center">
+            <span class="section-label">Total Roll Sum</span>
+            <p id="diceTotalText" class="dice-total-text">12</p>
+          </div>
+
+          <button id="rollDiceBtn" type="button" class="btn btn-emerald btn-lg">Roll Dice</button>
+
+          <div class="history-footer w-full">
+            <div class="card-header-row">
+              <span class="section-label">Recent Rolls</span>
+              <button id="clearDiceHistoryBtn" type="button" class="btn-link text-muted">Clear</button>
+            </div>
+            <div id="diceHistoryList" class="badge-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Number Range Generator & Polyhedral Tabletop Dice -->
+      <div class="grid-two mt-6">
+        <!-- Random Number Range Picker (With No-Repeat Raffle Mode) -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Random Number &amp; Raffle Picker</h2>
+              <p class="card-sub">Pick lucky numbers or draw without duplicates</p>
+            </div>
+            <button id="rngResetPoolBtn" type="button" class="btn-link text-amber">Reset Pool</button>
+          </div>
+
+          <div class="rng-controls">
+            <div class="rng-field">
+              <label for="rngMinInput" class="section-label">Min</label>
+              <input id="rngMinInput" type="number" value="1" class="text-input text-center" />
+            </div>
+            <div class="rng-field">
+              <label for="rngMaxInput" class="section-label">Max</label>
+              <input id="rngMaxInput" type="number" value="100" class="text-input text-center" />
+            </div>
+            <div class="rng-display">
+              <span class="section-label">Drawn Number</span>
+              <p id="rngResultText" class="rng-number">—</p>
+            </div>
+          </div>
+
+          <div class="wheel-footer-controls">
+            <label class="checkbox-label">
+              <input id="rngNoRepeatToggle" type="checkbox" />
+              <span>No repeats (<span id="rngRemainingText">100 left</span>)</span>
+            </label>
+            <button id="rngDrawBtn" type="button" class="btn btn-primary">Pick Number</button>
+          </div>
+        </div>
+
+        <!-- Tabletop Polyhedral Dice (D4 - D100) -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Tabletop Polyhedral Dice</h2>
+              <p class="card-sub">Instant roll for RPGs, board games &amp; math drills</p>
+            </div>
+          </div>
+
+          <div class="poly-grid">
+            <button type="button" data-sides="4" class="poly-dice-btn">D4</button>
+            <button type="button" data-sides="8" class="poly-dice-btn">D8</button>
+            <button type="button" data-sides="10" class="poly-dice-btn">D10</button>
+            <button type="button" data-sides="12" class="poly-dice-btn">D12</button>
+            <button type="button" data-sides="20" class="poly-dice-btn">D20</button>
+            <button type="button" data-sides="100" class="poly-dice-btn">D100</button>
+          </div>
+
+          <div class="poly-readout">
+            <span id="polyDetailText" class="card-sub">Tap any die above to roll</span>
+            <p id="polyResultText" class="poly-number">—</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 3: TEAMS, TURN ORDER & KNOCKOUT BRACKET
+         ======================================================= -->
+    <section id="tab-teams" class="tab-panel hidden grid-teams">
+      <!-- Left: Roster & Configuration -->
+      <div class="card stack-col">
+        <div>
+          <h2 class="card-title">Players &amp; Participants</h2>
+          <p class="card-sub">Add family, classmates, or tournament players</p>
+        </div>
+
+        <form id="addPlayerForm" class="input-row">
+          <input id="newPlayerInput" type="text" maxlength="30" placeholder="Enter player name..." class="text-input flex-1" />
+          <button type="submit" class="btn btn-contrast">Add</button>
+        </form>
+
+        <div>
+          <div class="card-header-row">
+            <span class="section-label">Roster (<span id="playerCountText">0</span>)</span>
+            <div class="inline-actions">
+              <button id="loadSamplePlayersBtn" type="button" class="btn-link text-amber">Sample Group</button>
+              <button id="clearPlayersBtn" type="button" class="btn-link text-rose">Clear</button>
+            </div>
+          </div>
+          <div id="playersChipContainer" class="chips-box"></div>
+        </div>
+
+        <div class="mode-section">
+          <label class="section-label">Assignment Mode</label>
+          <div class="mode-grid-three">
+            <button type="button" data-team-mode="teams" class="team-mode-btn active-mode">Teams</button>
+            <button type="button" data-team-mode="turns" class="team-mode-btn">Turn Order</button>
+            <button type="button" data-team-mode="bracket" class="team-mode-btn">1v1 Bracket</button>
+          </div>
+
+          <div id="teamOptionsGroup" class="team-options">
+            <div class="card-header-row">
+              <label for="numTeamsSelect" class="field-label">Number of Teams</label>
+              <select id="numTeamsSelect" class="select-input">
+                <option value="2">2 Teams</option>
+                <option value="3">3 Teams</option>
+                <option value="4">4 Teams</option>
+                <option value="5">5 Teams</option>
+                <option value="6">6 Teams</option>
+              </select>
+            </div>
+            <label class="checkbox-label">
+              <input id="assignCaptainsToggle" type="checkbox" checked />
+              <span>Crown a random Team Captain</span>
+            </label>
+          </div>
+        </div>
+
+        <button id="generateTeamsBtn" type="button" class="btn btn-indigo btn-full btn-lg">Randomize Now</button>
+      </div>
+
+      <!-- Right: Generated Lineup / Bracket Arena -->
+      <div class="card results-card">
+        <div class="card-header-row">
+          <div>
+            <h3 id="teamResultsHeading" class="card-title">Generated Lineup</h3>
+            <p id="teamResultsSub" class="card-sub">Fair Fisher-Yates shuffle</p>
+          </div>
+          <button id="copyTeamsBtn" type="button" class="btn btn-secondary">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <div id="teamResultsContainer" class="results-grid">
+          <div class="empty-state">
+            Add at least 2 players and tap <strong>Randomize Now</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 4: BRASS DECISION ORACLE
+         ======================================================= -->
+    <section id="tab-oracle" class="tab-panel hidden oracle-wrap">
+      <div class="card">
+        <div class="oracle-header">
+          <h2 class="card-title-lg">The Brass Decision Oracle</h2>
+          <p class="card-sub">Type a dilemma below or tap the plaque for an instant verdict.</p>
+        </div>
+
+        <div class="oracle-form">
+          <input id="oracleQuestionInput" type="text" maxlength="90" placeholder="Optional: e.g., Should we order pizza tonight?" class="text-input text-center" />
+
+          <div class="oracle-modes">
+            <button type="button" data-oracle-mode="classic" class="oracle-mode-btn active-mode">
+              Classic (Yes / No / Maybe)
+            </button>
+            <button type="button" data-oracle-mode="detailed" class="oracle-mode-btn">
+              Everyday Guidance
+            </button>
+          </div>
+        </div>
+
+        <div class="oracle-arena">
+          <div class="oracle-stage">
+            <div id="oracleCard" class="oracle-card" title="Tap to consult the Oracle">
+              <div class="oracle-side oracle-front">
+                <div class="oracle-emblem">
+                  <svg class="icon-lg text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+                <p class="oracle-front-title">Consult The Oracle</p>
+                <p class="card-sub">Tap plaque or press Space</p>
+              </div>
+
+              <div class="oracle-side oracle-back">
+                <span id="oracleVerdictBadge" class="oracle-badge">VERDICT</span>
+                <p id="oracleAnswerText" class="oracle-answer">DEFINITELY YES</p>
+                <p id="oracleSubtext" class="oracle-subtext">The odds favor action today.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-center">
+          <button id="askOracleBtn" type="button" class="btn btn-primary btn-lg">Reveal Answer</button>
+        </div>
+
+        <div class="history-footer">
+          <div class="card-header-row">
+            <h3 class="section-label">Recent Consultations</h3>
+            <button id="clearOracleHistoryBtn" type="button" class="btn-link text-muted">Clear</button>
+          </div>
+          <ul id="oracleHistoryList" class="history-list"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       HOUSEHOLD PROFILES & JSON BACKUP MODAL
+       ========================================================= -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <div>
+          <h3 id="profileModalTitle" class="card-title">Household Profiles &amp; Backup</h3>
+          <p class="card-sub">Each profile stores its own wheels, presets &amp; history offline</p>
+        </div>
+        <button id="closeProfileModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="profileListContainer" class="profile-list"></div>
+
+      <form id="createProfileForm" class="input-row modal-divider">
+        <input id="newProfileNameInput" type="text" maxlength="22" placeholder="New profile (e.g., Arjun, Study)..." class="text-input flex-1" />
+        <button type="submit" class="btn btn-primary">Create</button>
+      </form>
+
+      <!-- Export / Import JSON Backup -->
+      <div class="backup-bar modal-divider">
+        <span class="section-label">Portable Data</span>
+        <div class="btn-row">
+          <button id="exportDataBtn" type="button" class="btn btn-secondary">Export JSON</button>
+          <label class="btn btn-secondary cursor-pointer">
+            Import JSON
+            <input id="importDataInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>

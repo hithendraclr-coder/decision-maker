@@ -1,0 +1,16 @@
+{
+  "name": "Decision Studio",
+  "short_name": "DecisionStudio",
+  "description": "Offline-first spinner wheel, 3D dice, 3D metallic coin, random number picker, team/bracket builder, and decision oracle.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23f59e0b'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23ffffff' stroke-width='12'/%3E%3Cpolygon points='124,68 108,108 68,124 84,84' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
